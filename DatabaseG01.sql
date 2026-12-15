@@ -41,7 +41,10 @@ CREATE TABLE Pharmaceutical_supplies (
     quantity         INT           NOT NULL,
     reorder_level    INT           NOT NULL,
     cost_per_unit    DECIMAL(7,2)  NOT NULL,
-    CONSTRAINT PK_Pharmaceutical_supplies PRIMARY KEY (drug_number)
+    CONSTRAINT PK_Pharmaceutical_supplies PRIMARY KEY (drug_number),
+    CONSTRAINT CK_Pharmaceutical_supplies_quantity CHECK (quantity >= 0),
+    CONSTRAINT CK_Pharmaceutical_supplies_reorder_level CHECK (reorder_level >= 0),
+    CONSTRAINT CK_Pharmaceutical_supplies_cost_per_unit CHECK (cost_per_unit >= 0)
 );
 
 CREATE TABLE Ward (
@@ -56,10 +59,12 @@ CREATE TABLE Patient_medication (
     units_per_day   TINYINT  NOT NULL,
     start_date      DATE     NOT NULL,
     finish_date     DATE     NULL,
+    CONSTRAINT PK_Patient_medication PRIMARY KEY (patient_number, drug_number, start_date),
     CONSTRAINT FK_PatientMedication_Patient FOREIGN KEY (patient_number)
         REFERENCES Patient(patient_number),
     CONSTRAINT FK_PatientMedication_Drug FOREIGN KEY (drug_number)
-        REFERENCES Pharmaceutical_supplies(drug_number)
+        REFERENCES Pharmaceutical_supplies(drug_number),
+    CONSTRAINT CK_Patient_medication_dates CHECK (finish_date >= start_date)
 );
 
 CREATE TABLE PatientAllocation (
@@ -75,7 +80,7 @@ CREATE TABLE PatientAllocation (
 GO
 
 -- 4) Sample data (parent tables first)
--- Codes: Patient = P00001..., Drug = D0001..., Ward = case-study style numbers (11, 12, ...)
+-- Codes: Patient = P00001..., Drug = 5-digit numbers as in the case study (10223, 10334, ...), Ward = case-study style numbers (11, 12, ...)
 -- Records for P00001 follow Figure B.5 (Robert MacDonald, Ward 11, Bed 84)
 
 INSERT INTO Patient (patient_number, first_name, last_name, address, telephone_number,
@@ -89,11 +94,11 @@ INSERT INTO Patient (patient_number, first_name, last_name, address, telephone_n
 
 INSERT INTO Pharmaceutical_supplies (drug_number, drug_name, description, dosage,
                                      method_of_admin, quantity, reorder_level, cost_per_unit) VALUES
-('D0001', 'Morphine',     'Pain killer',          '10mg/ml',  'Oral',      200,  50, 27.75),
-('D0002', 'Tetracycline', 'Antibiotic',           '0.5mg/ml', 'IV',        150,  40, 12.50),
-('D0003', 'Paracetamol',  'Pain killer',          '500mg',    'Oral',      500, 100,  1.20),
-('D0004', 'Amoxicillin',  'Antibiotic',           '250mg',    'Oral',      300,  80,  3.45),
-('D0005', 'Insulin',      'Blood sugar control',  '100U/ml',  'Injection', 120,  30, 45.00);
+('10223', 'Morphine',     'Pain killer',          '10mg/ml',  'Oral',      200,  50, 27.75),
+('10334', 'Tetracycline', 'Antibiotic',           '0.5mg/ml', 'IV',        150,  40, 12.50),
+('10445', 'Paracetamol',  'Pain killer',          '500mg',    'Oral',      500, 100,  1.20),
+('10556', 'Amoxicillin',  'Antibiotic',           '250mg',    'Oral',      300,  80,  3.45),
+('10667', 'Insulin',      'Blood sugar control',  '100U/ml',  'Injection', 120,  30, 45.00);
 
 INSERT INTO Ward (ward_number, ward_name) VALUES
 (11, 'Orthopaedic'),
@@ -103,12 +108,12 @@ INSERT INTO Ward (ward_number, ward_name) VALUES
 (15, 'Respiratory');
 
 INSERT INTO Patient_medication (patient_number, drug_number, units_per_day, start_date, finish_date) VALUES
-('P00001', 'D0001', 50, '2004-03-24', '2004-04-24'),
-('P00001', 'D0002', 10, '2004-03-24', '2004-04-17'),
-('P00001', 'D0001', 10, '2004-04-25', '2004-05-02'),
-('P00002', 'D0003',  3, '2004-02-22', '2004-03-01'),
-('P00003', 'D0004',  2, '2004-01-12', NULL),
-('P00005', 'D0005',  1, '2004-01-13', '2004-02-13');
+('P00001', '10223', 50, '2004-03-24', '2004-04-24'),
+('P00001', '10334', 10, '2004-03-24', '2004-04-17'),
+('P00001', '10223', 10, '2004-04-25', '2004-05-02'),
+('P00002', '10445',  3, '2004-02-22', '2004-03-01'),
+('P00003', '10556',  2, '2004-01-12', NULL),
+('P00005', '10667',  1, '2004-01-13', '2004-02-13');
 
 INSERT INTO PatientAllocation (patient_number, ward_number, bed_number) VALUES
 ('P00001', 11, '84'),
@@ -120,14 +125,12 @@ INSERT INTO PatientAllocation (patient_number, ward_number, bed_number) VALUES
 GO
 
 -- 5) DROP script (remove the whole database)
--- Select the lines below and run them manually when needed.
-/*
-USE master;
-GO
-IF DB_ID('WellmeadowsG01') IS NOT NULL
-BEGIN
-    ALTER DATABASE WellmeadowsG01 SET SINGLE_USER WITH ROLLBACK IMMEDIATE;  -- disconnect other users first
-    DROP DATABASE WellmeadowsG01;
-END
-GO
-*/
+-- To use: select the lines below, uncomment them (Ctrl+K, Ctrl+U in SSMS) and run.
+-- USE master;
+-- GO
+-- IF DB_ID('WellmeadowsG01') IS NOT NULL
+-- BEGIN
+--     ALTER DATABASE WellmeadowsG01 SET SINGLE_USER WITH ROLLBACK IMMEDIATE;  -- disconnect other users first
+--     DROP DATABASE WellmeadowsG01;
+-- END
+-- GO
