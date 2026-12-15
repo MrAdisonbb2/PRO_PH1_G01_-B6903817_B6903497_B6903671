@@ -74,4 +74,47 @@ CREATE TABLE PatientAllocation (
 );
 GO
 
--- 4) Sample data (INSERT) - to be added: at least 5 rows per table
+-- 4) Sample data (parent tables first)
+-- Codes: Patient = P00001..., Drug = D0001..., Ward = case-study style numbers (11, 12, ...)
+-- Records for P00001 follow Figure B.5 (Robert MacDonald, Ward 11, Bed 84)
+
+INSERT INTO Patient (patient_number, first_name, last_name, address, telephone_number,
+                     date_of_birth, sex, marital_status, date_registered) VALUES
+('P00001', 'Robert', 'MacDonald', '18 Tay Street, Edinburgh, EH4 2AB',                  '0131334512', '1940-03-15', 'Male',   'Married', '2004-03-20'),
+('P00002', 'Anne',   'Phelps',    '44 North Bridges, Cannonmills, Edinburgh, EH1 5GH',  '0131332411', '1933-12-12', 'Female', 'Single',  '2004-02-21'),
+('P00003', 'Steven', 'Parks',     '7 Glen Terrace, Edinburgh, EH3 9QL',                 '0131339612', '1938-07-02', 'Male',   'Married', '2004-01-10'),
+('P00004', 'David',  'Black',     '12 Princes Street, Edinburgh, EH2 2AN',              '0131334909', '1945-05-21', 'Male',   NULL,      '2004-01-11'),
+('P00005', 'Ian',    'Thomson',   '9 Apple Drive, Broxburn, EH52 5AA',                  '0150667676', '1936-11-30', 'Male',   'Single',  '2004-01-12'),
+('P00006', 'Carol',  'Cummings',  '15 High Street, Edinburgh, EH1 1SR',                 '0131334567', '1942-08-09', 'Female', 'Married', '2004-01-15');
+
+INSERT INTO Pharmaceutical_supplies (drug_number, drug_name, description, dosage,
+                                     method_of_admin, quantity, reorder_level, cost_per_unit) VALUES
+('D0001', 'Morphine',     'Pain killer',          '10mg/ml',  'Oral',      200,  50, 27.75),
+('D0002', 'Tetracycline', 'Antibiotic',           '0.5mg/ml', 'IV',        150,  40, 12.50),
+('D0003', 'Paracetamol',  'Pain killer',          '500mg',    'Oral',      500, 100,  1.20),
+('D0004', 'Amoxicillin',  'Antibiotic',           '250mg',    'Oral',      300,  80,  3.45),
+('D0005', 'Insulin',      'Blood sugar control',  '100U/ml',  'Injection', 120,  30, 45.00);
+
+INSERT INTO Ward (ward_number, ward_name) VALUES
+(11, 'Orthopaedic'),
+(12, 'Cardiology'),
+(13, 'Neurology'),
+(14, 'Geriatrics'),
+(15, 'Respiratory');
+
+INSERT INTO Patient_medication (patient_number, drug_number, units_per_day, start_date, finish_date) VALUES
+('P00001', 'D0001', 50, '2004-03-24', '2004-04-24'),
+('P00001', 'D0002', 10, '2004-03-24', '2004-04-17'),
+('P00001', 'D0001', 10, '2004-04-25', '2004-05-02'),
+('P00002', 'D0003',  3, '2004-02-22', '2004-03-01'),
+('P00003', 'D0004',  2, '2004-01-12', NULL),
+('P00005', 'D0005',  1, '2004-01-13', '2004-02-13');
+
+INSERT INTO PatientAllocation (patient_number, ward_number, bed_number) VALUES
+('P00001', 11, '84'),
+('P00002', 12, '12'),
+('P00003', 11, '79'),
+('P00004', 13, '80'),
+('P00005', 14, '87'),
+('P00006', 11, '84');
+GO
