@@ -118,3 +118,16 @@ INSERT INTO PatientAllocation (patient_number, ward_number, bed_number) VALUES
 ('P00005', 14, '87'),
 ('P00006', 11, '84');
 GO
+
+-- 5) DROP script (remove the whole database)
+-- Select the lines below and run them manually when needed.
+/*
+USE master;
+GO
+IF DB_ID('WellmeadowsG01') IS NOT NULL
+BEGIN
+    ALTER DATABASE WellmeadowsG01 SET SINGLE_USER WITH ROLLBACK IMMEDIATE;  -- disconnect other users first
+    DROP DATABASE WellmeadowsG01;
+END
+GO
+*/
